@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXA — Next-Gen Shopping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       LOADING SCREEN
+  ══════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-logo">NEX<span>A</span></div>
+    <div class="loader-tagline">Next-Gen Shopping Experience</div>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CUSTOM CURSOR
+  ══════════════════════════════════════ -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ══════════════════════════════════════
+       TOAST NOTIFICATION
+  ══════════════════════════════════════ -->
+  <div id="toast">
+    <span class="toast-icon">✅</span>
+    <span id="toast-msg">Action completed!</span>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CART DRAWER
+  ══════════════════════════════════════ -->
+  <div id="cart-overlay" onclick="closeCart()"></div>
+  <div id="cart-drawer">
+    <div class="cart-header">
+      <span class="cart-title">Your Cart <span id="cart-badge-drawer"></span></span>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items-list">
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <div>Your cart is empty</div>
+        <p>Add some products to get started!</p>
+      </div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span class="cart-total-label">Subtotal</span>
+        <span class="cart-total-price" id="cart-total">₹0</span>
+      </div>
+      <div class="cart-total-row" style="margin-bottom:6px;">
+        <span class="cart-total-label" style="font-size:13px;">Delivery</span>
+        <span style="font-size:14px;color:var(--accent);font-weight:600;" id="delivery-text">FREE</span>
+      </div>
+      <div class="cart-divider"></div>
+      <div class="cart-total-row" style="margin-top:12px;">
+        <span class="cart-total-label" style="font-weight:700;color:var(--text);">Total</span>
+        <span class="cart-total-price" id="cart-grand-total">₹0</span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+      <p class="cart-note">🔒 Secure & encrypted payment</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       WISHLIST DRAWER
+  ══════════════════════════════════════ -->
+  <div id="wishlist-overlay" onclick="closeWishlistDrawer()"></div>
+  <div id="wishlist-drawer">
+    <div class="cart-header">
+      <span class="cart-title">Wishlist ❤️</span>
+      <button class="close-btn" onclick="closeWishlistDrawer()">✕</button>
+    </div>
+    <div class="cart-items" id="wishlist-items-list">
+      <div class="cart-empty">
+        <div class="cart-empty-icon">❤️</div>
+        <div>No wishlist items yet</div>
+        <p>Click ❤️ on any product to save it here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       AR MODAL
+  ══════════════════════════════════════ -->
+  <div id="ar-modal">
+    <div class="ar-container">
+      <h3 class="ar-title">AR Try-On</h3>
+      <p class="ar-sub">See how this product looks in your space</p>
+      <div class="ar-preview">
+        <div class="ar-scan-line"></div>
+        <div class="ar-corners">
+          <span class="ar-corner tl"></span>
+          <span class="ar-corner tr"></span>
+          <span class="ar-corner bl"></span>
+          <span class="ar-corner br"></span>
+        </div>
+        <span id="ar-product-emoji">📦</span>
+        <div class="ar-overlay-text">Scanning environment…</div>
+      </div>
+      <p class="ar-hint">Point your camera at a flat surface to place the product in real space</p>
+      <div class="ar-actions">
+        <button class="btn-primary" onclick="closeAR()">✕ Close AR</button>
+        <button class="btn-secondary" onclick="captureAR()">📸 Capture</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       QUICK VIEW MODAL
+  ══════════════════════════════════════ -->
+  <div id="qv-modal">
+    <div class="qv-container">
+      <button class="close-btn qv-close" onclick="closeQV()">✕</button>
+      <div class="qv-img" id="qv-img"></div>
+      <div class="qv-info">
+        <div class="qv-category" id="qv-cat"></div>
+        <h2 class="qv-name" id="qv-name"></h2>
+        <div class="product-rating" id="qv-rating"></div>
+        <div class="qv-price" id="qv-price"></div>
+        <p class="qv-desc" id="qv-desc"></p>
+        <div class="qv-tags" id="qv-tags"></div>
+        <div class="qv-actions">
+          <button class="btn-primary qv-add" id="qv-add-btn">Add to Cart</button>
+          <button class="btn-secondary" id="qv-wish-btn">❤️ Wishlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav id="navbar">
+    <div class="logo">NEX<span>A</span></div>
+    <div class="nav-links">
+      <a href="#categories">Shop</a>
+      <a href="#deals">Deals</a>
+      <a href="#features">Features</a>
+      <a href="#ai-finder">AI Finder</a>
+      <a href="#reviews">Reviews</a>
+    </div>
+    <div class="nav-actions">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search products…" id="search-input" oninput="searchProducts(this.value)" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="icon-btn" onclick="openWishlistDrawer()" title="Wishlist">
+        ❤️
+        <div class="cart-count" id="wishlist-count" style="background:var(--accent3);">0</div>
+      </div>
+      <div class="icon-btn" onclick="openCart()" title="Cart">
+        🛒
+        <div class="cart-count" id="cart-count">0</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════════ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-tag">✦ New Season 2025</div>
+      <h1>Shop the <em>Future</em><br />of Retail</h1>
+      <p class="hero-sub">AI-powered recommendations, augmented reality try-on, and lightning-fast delivery. The next generation shopping experience.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollTo('products')">Explore Products</button>
+        <button class="btn-secondary" onclick="scrollTo('features')">✦ See Features</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num" id="count1">0+</div>
+          <div class="stat-label">Products Listed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="count2">0+</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="count3">0+</div>
+          <div class="stat-label">Brands Available</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-cards">
+        <div class="f-card">
+          <div class="f-card-img">👟</div>
+          <div class="badge">AR Ready</div>
+          <div class="f-card-name">Air Cloud Runner</div>
+          <div class="f-card-price">₹4,299</div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-img">⌚</div>
+          <div class="badge">Best Seller</div>
+          <div class="f-card-name">ProWatch Ultra</div>
+          <div class="f-card-price">₹12,499</div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-img">🎧</div>
+          <div class="badge">New Drop</div>
+          <div class="f-card-name">SoundMax ANC</div>
+          <div class="f-card-price">₹7,199</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE TICKER -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span>Free Delivery over ₹999</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AR Try-On Available</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AI Style Finder</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>30-Day Easy Returns</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Secure Payments</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>10,000+ Products</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Same Day Delivery</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Free Delivery over ₹999</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AR Try-On Available</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>AI Style Finder</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>30-Day Easy Returns</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Secure Payments</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>10,000+ Products</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Same Day Delivery</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CATEGORIES SECTION
+  ══════════════════════════════════════ -->
+  <section id="categories">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">✦ Browse</div>
+        <h2 class="section-title">Shop by Category</h2>
+      </div>
+      <button class="btn-secondary" onclick="filterAll()">View All →</button>
+    </div>
+    <div class="categories-grid reveal">
+      <div class="cat-card" onclick="filterCategory('electronics')">
+        <div class="cat-icon">📱</div>
+        <div class="cat-name">Electronics</div>
+        <div class="cat-count">2,400+ items</div>
+      </div>
+      <div class="cat-card" onclick="filterCategory('fashion')">
+        <div class="cat-icon">👗</div>
+        <div class="cat-name">Fashion</div>
+        <div class="cat-count">5,100+ items</div>
+      </div>
+      <div class="cat-card" onclick="filterCategory('footwear')">
+        <div class="cat-icon">👟</div>
+        <div class="cat-name">Footwear</div>
+        <div class="cat-count">1,800+ items</div>
+      </div>
+      <div class="cat-card" onclick="filterCategory('home')">
+        <div class="cat-icon">🏠</div>
+        <div class="cat-name">Home &amp; Living</div>
+        <div class="cat-count">3,200+ items</div>
+      </div>
+      <div class="cat-card" onclick="filterCategory('beauty')">
+        <div class="cat-icon">💄</div>
+        <div class="cat-name">Beauty</div>
+        <div class="cat-count">900+ items</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       PRODUCTS SECTION
+  ══════════════════════════════════════ -->
+  <section id="products">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">✦ Trending</div>
+        <h2 class="section-title">Featured Products</h2>
+      </div>
+      <div class="filter-btn-group" id="filter-btns">
+        <button class="filter-btn active" onclick="filterAll()" id="f-all">All</button>
+        <button class="filter-btn" onclick="filterCategory('electronics')" id="f-electronics">Electronics</button>
+        <button class="filter-btn" onclick="filterCategory('fashion')" id="f-fashion">Fashion</button>
+        <button class="filter-btn" onclick="filterCategory('footwear')" id="f-footwear">Footwear</button>
+        <button class="filter-btn" onclick="filterCategory('home')" id="f-home">Home</button>
+        <button class="filter-btn" onclick="filterCategory('beauty')" id="f-beauty">Beauty</button>
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       UNIQUE FEATURES SECTION
+  ══════════════════════════════════════ -->
+  <section id="features">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">✦ Innovation</div>
+        <h2 class="section-title">Why Choose NEXA</h2>
+      </div>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature-card large">
+        <div class="feature-text">
+          <div class="feature-tag">🔮 Augmented Reality</div>
+          <div class="feature-title">Try Before You Buy with AR</div>
+          <p class="feature-desc">Use your phone camera to see exactly how products look in your room or on you. Our AR engine places true-to-scale 3D models in real-time — making returns a thing of the past.</p>
+          <ul class="feature-list">
+            <li>Real-time 3D product placement</li>
+            <li>Works on any modern smartphone</li>
+            <li>500+ AR-enabled products</li>
+          </ul>
+          <button class="btn-primary" style="margin-top:24px;" onclick="openAR('📦')">Launch AR Demo</button>
+        </div>
+        <div class="feature-icon-big">🔮</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-glow"></div>
+        <div class="feature-icon-big small">🤖</div>
+        <div class="feature-tag">AI-Powered</div>
+        <div class="feature-title">Smart Style Recommendations</div>
+        <p class="feature-desc">Our AI learns your taste, budget, and lifestyle to suggest perfect products you'll actually love. The more you shop, the smarter it gets.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-big small orange">⚡</div>
+        <div class="feature-tag orange-tag">Same-Day</div>
+        <div class="feature-title">Express 2-Hour Delivery</div>
+        <p class="feature-desc">Order before 6 PM, get it at your door within 2 hours — tracked in real-time on our live map with live GPS updates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-big small green">🛡️</div>
+        <div class="feature-tag green-tag">Trusted</div>
+        <div class="feature-title">Buyer Protection &amp; Easy Returns</div>
+        <p class="feature-desc">100% money-back guarantee within 30 days. No questions asked, no hassle. Your satisfaction is always guaranteed.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-big small purple">💳</div>
+        <div class="feature-tag purple-tag">Payments</div>
+        <div class="feature-title">10+ Secure Payment Methods</div>
+        <p class="feature-desc">UPI, Cards, Net Banking, EMI, Pay Later, Wallets — all secured with 256-bit SSL encryption and 3D Secure authentication.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       AI STYLE FINDER SECTION
+  ══════════════════════════════════════ -->
+  <section id="ai-finder">
+    <div class="ai-layout">
+      <div class="ai-copy reveal">
+        <div class="section-label">✦ AI Assistant</div>
+        <h2 class="section-title">Your Personal<br />Style AI</h2>
+        <p class="ai-desc">Just tell NEXA AI what you're looking for — occasion, budget, style preference — and it finds the perfect products for you in seconds.</p>
+        <div class="ai-features">
+          <div class="ai-feat"><span class="ai-dot"></span>Natural language product search</div>
+          <div class="ai-feat"><span class="ai-dot"></span>Learns your preferences over time</div>
+          <div class="ai-feat"><span class="ai-dot"></span>Budget-aware outfit builder</div>
+          <div class="ai-feat"><span class="ai-dot"></span>Occasion-based recommendations</div>
+          <div class="ai-feat"><span class="ai-dot"></span>Compare products side by side</div>
+        </div>
+      </div>
+      <div class="ai-chat reveal">
+        <div class="ai-chat-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-chat-name">NEXA AI Stylist</div>
+            <div class="ai-chat-status">● Online — ready to help</div>
+          </div>
+          <div class="ai-header-badge">GPT-4 Powered</div>
+        </div>
+        <div class="ai-messages" id="ai-messages">
+          <div class="msg bot">Hi! 👋 I'm your NEXA AI stylist. What are you shopping for today?</div>
+          <div class="ai-suggestions">
+            <button class="ai-chip" onclick="sendAIMsg('Casual shoes under ₹3000')">👟 Shoes under ₹3k</button>
+            <button class="ai-chip" onclick="sendAIMsg('Best electronics deals today')">📱 Electronics deals</button>
+            <button class="ai-chip" onclick="sendAIMsg('Party outfit for women')">👗 Party outfits</button>
+          </div>
+        </div>
+        <div class="ai-input-area">
+          <input class="ai-input" id="ai-input" type="text" placeholder="e.g. 'casual shoes under ₹3000'" onkeydown="if(event.key==='Enter') sendAI()" />
+          <button class="ai-send" onclick="sendAI()">➤</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       FLASH DEALS SECTION
+  ══════════════════════════════════════ -->
+  <section id="deals">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">✦ Limited Time</div>
+        <h2 class="section-title">Flash Deals</h2>
+      </div>
+      <button class="btn-secondary" onclick="scrollTo('products')">View All Deals →</button>
+    </div>
+    <div class="timer-bar reveal">
+      <div class="timer-label-box">
+        <span class="timer-fire">⚡</span>
+        <span class="timer-label">Ends in:</span>
+      </div>
+      <div class="timer-units">
+        <div class="timer-unit"><span class="timer-num" id="t-h">08</span><div class="timer-unit-label">Hours</div></div>
+        <div class="timer-sep">:</div>
+        <div class="timer-unit"><span class="timer-num" id="t-m">34</span><div class="timer-unit-label">Mins</div></div>
+        <div class="timer-sep">:</div>
+        <div class="timer-unit"><span class="timer-num" id="t-s">12</span><div class="timer-unit-label">Secs</div></div>
+      </div>
+    </div>
+    <div class="deals-grid reveal" id="deals-grid"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       NEWSLETTER SECTION
+  ══════════════════════════════════════ -->
+  <section id="newsletter">
+    <div class="newsletter-inner reveal">
+      <div class="newsletter-text">
+        <div class="section-label">✦ Stay Updated</div>
+        <h2 class="section-title" style="letter-spacing:-2px;">Get the Best Deals<br />in Your Inbox</h2>
+        <p style="color:var(--muted);margin-top:14px;font-size:15px;">Subscribe and get 15% off your first order + early access to flash deals.</p>
+      </div>
+      <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+        <input type="email" class="newsletter-input" placeholder="Enter your email address" id="nl-email" required />
+        <button type="submit" class="btn-primary">Subscribe →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       REVIEWS SECTION
+  ══════════════════════════════════════ -->
+  <section id="reviews">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">✦ Testimonials</div>
+        <h2 class="section-title">Loved by Thousands</h2>
+      </div>
+      <div class="overall-rating">
+        <span class="overall-num">4.9</span>
+        <div>
+          <div style="color:#fbbf24;font-size:18px;">★★★★★</div>
+          <div style="font-size:12px;color:var(--muted);">Based on 24,000+ reviews</div>
+        </div>
+      </div>
+    </div>
+    <div class="reviews-grid" id="reviews-grid"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" style="margin-bottom:16px;">NEX<span>A</span></div>
+        <p class="footer-desc">The next-generation shopping platform powered by AI and Augmented Reality. Shop smarter, not harder.</p>
+        <div class="social-links">
+          <div class="social-link" title="Twitter / X">𝕏</div>
+          <div class="social-link" title="LinkedIn">in</div>
+          <div class="social-link" title="Instagram">ig</div>
+          <div class="social-link" title="YouTube">▶</div>
+        </div>
+        <div class="app-badges">
+          <div class="app-badge">📱 App Store</div>
+          <div class="app-badge">🤖 Google Play</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="#">New Arrivals</a>
+        <a href="#">Electronics</a>
+        <a href="#">Fashion</a>
+        <a href="#">Footwear</a>
+        <a href="#">Home &amp; Living</a>
+        <a href="#">Flash Deals</a>
+      </div>
+      <div class="footer-col">
+        <h4>Features</h4>
+        <a href="#">AR Try-On</a>
+        <a href="#">AI Stylist</a>
+        <a href="#">Price Tracker</a>
+        <a href="#">Style Quiz</a>
+        <a href="#">Wishlist</a>
+        <a href="#">Compare</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Help Center</a>
+        <a href="#">Easy Returns</a>
+        <a href="#">Track Order</a>
+        <a href="#">Contact Us</a>
+        <a href="#">About NEXA</a>
+        <a href="#">Careers</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 NEXA Technologies Pvt. Ltd. — Major Project, Computer Science Department.</span>
+      <div class="footer-payments">
+        <span class="payment-tag">💳 Visa</span>
+        <span class="payment-tag">💳 Mastercard</span>
+        <span class="payment-tag">📲 UPI</span>
+        <span class="payment-tag">🏦 Net Banking</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
